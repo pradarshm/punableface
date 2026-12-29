@@ -1,0 +1,13 @@
+{
+  "name": "most-punchable-face",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.1.0",
+    "pg": "^8.13.1"
+  }
+}

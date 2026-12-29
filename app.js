@@ -130,25 +130,68 @@
     },
   };
 
-  // Abstracted score persistence (easy to swap for a backend API later)
+  // Global score backend config (uses Vercel Postgres /api/scores when hosted)
+  const GLOBAL_API_URL = "/api/scores";
+  const SYNC_DEBOUNCE_MS = 220;
+  const POLL_INTERVAL_MS = 4000;
+  const isRemoteHost = window.location.protocol === "http:" || window.location.protocol === "https:";
+
+  // Score persistence helper (caches last known global count + falls back locally if offline/file://)
   const ScoreStore = {
-    load() {
+    loadLocalCache() {
       const data = SafeStorage.getJSON(STORAGE_KEYS.scores, null);
       return {
         left: Math.max(0, Number.isFinite(Number(data?.left)) ? Math.floor(Number(data.left)) : 0),
         right: Math.max(0, Number.isFinite(Number(data?.right)) ? Math.floor(Number(data.right)) : 0),
       };
     },
-    save(scores) {
+    saveLocalCache(scores) {
       SafeStorage.setJSON(STORAGE_KEYS.scores, {
         left: scores.left,
         right: scores.right,
       });
     },
-    reset() {
-      const zeroed = { left: 0, right: 0 };
-      this.save(zeroed);
-      return zeroed;
+    async fetchGlobal() {
+      if (!isRemoteHost) return null;
+      const res = await fetch(GLOBAL_API_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return {
+        left: Math.max(0, Number(data.left) || 0),
+        right: Math.max(0, Number(data.right) || 0),
+      };
+    },
+    async pushHits(leftDelta, rightDelta) {
+      const res = await fetch(GLOBAL_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "hit", left: leftDelta, right: rightDelta }),
+        keepalive: true,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return {
+        left: Math.max(0, Number(data.left) || 0),
+        right: Math.max(0, Number(data.right) || 0),
+      };
+    },
+    async resetGlobal(pin) {
+      const res = await fetch(GLOBAL_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset", pin }),
+      });
+      if (res.status === 403) {
+        const err = new Error("Incorrect owner PIN");
+        err.code = "BAD_PIN";
+        throw err;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return {
+        left: Math.max(0, Number(data.left) || 0),
+        right: Math.max(0, Number(data.right) || 0),
+      };
     },
   };
 
@@ -223,7 +266,15 @@
   // APP STATE
   // ===========================
   const state = {
-    scores: ScoreStore.load(),
+    scores: { left: 0, right: 0 },
+    serverScores: { left: 0, right: 0 },
+    pendingHits: { left: 0, right: 0 },
+    inFlightHits: { left: 0, right: 0 },
+    flushTimer: null,
+    isFlushing: false,
+    syncSeq: 0,
+    globalLoaded: false,
+    useGlobalApi: isRemoteHost,
     currentLeader: "none",
     muted: SafeStorage.get(STORAGE_KEYS.muted, "0") === "1",
     combo: 0,
@@ -432,7 +483,7 @@
     const rightList = getManifest().rightFaces;
     const manifestRight = rightList[index] || rightList[0] || null;
     const customLabel = (state.customLabels.right || "").trim();
-    const defaultLabel = manifestRight?.label || "Bimbo Mardana J";
+    const defaultLabel = manifestRight?.label || "Bani";
     return {
       key: "right",
       index,
@@ -962,17 +1013,129 @@
     }, 230);
   }
 
+  function recalcDisplayedScores() {
+    state.scores = {
+      left: state.serverScores.left + state.inFlightHits.left + state.pendingHits.left,
+      right: state.serverScores.right + state.inFlightHits.right + state.pendingHits.right,
+    };
+  }
+
+  function scheduleHitFlush(immediate = false) {
+    if (!state.useGlobalApi) return;
+    if (immediate) {
+      window.clearTimeout(state.flushTimer);
+      state.flushTimer = null;
+      flushPendingHits();
+      return;
+    }
+    if (state.flushTimer) return;
+    state.flushTimer = window.setTimeout(() => {
+      state.flushTimer = null;
+      flushPendingHits();
+    }, SYNC_DEBOUNCE_MS);
+  }
+
+  async function flushPendingHits() {
+    if (!state.useGlobalApi || state.isFlushing) return;
+    const sendLeft = Math.min(100, state.pendingHits.left);
+    const sendRight = Math.min(100, state.pendingHits.right);
+    if (sendLeft === 0 && sendRight === 0) return;
+
+    state.isFlushing = true;
+    state.pendingHits.left -= sendLeft;
+    state.pendingHits.right -= sendRight;
+    state.inFlightHits.left += sendLeft;
+    state.inFlightHits.right += sendRight;
+
+    try {
+      state.syncSeq += 1;
+      const latest = await ScoreStore.pushHits(sendLeft, sendRight);
+      state.serverScores = latest;
+      state.inFlightHits.left = Math.max(0, state.inFlightHits.left - sendLeft);
+      state.inFlightHits.right = Math.max(0, state.inFlightHits.right - sendRight);
+      state.globalLoaded = true;
+      recalcDisplayedScores();
+      ScoreStore.saveLocalCache(state.scores);
+      renderScores(null, true);
+    } catch {
+      // Restore unsent batch back into pendingHits for retry on next punch/poll
+      state.inFlightHits.left = Math.max(0, state.inFlightHits.left - sendLeft);
+      state.inFlightHits.right = Math.max(0, state.inFlightHits.right - sendRight);
+      state.pendingHits.left += sendLeft;
+      state.pendingHits.right += sendRight;
+    } finally {
+      state.isFlushing = false;
+      if (state.pendingHits.left > 0 || state.pendingHits.right > 0) {
+        scheduleHitFlush(false);
+      }
+    }
+  }
+
+  function flushWithBeacon() {
+    if (!state.useGlobalApi || typeof navigator.sendBeacon !== "function") return;
+    const sendLeft = Math.min(100, state.pendingHits.left);
+    const sendRight = Math.min(100, state.pendingHits.right);
+    if (sendLeft === 0 && sendRight === 0) return;
+    const payload = JSON.stringify({ action: "hit", left: sendLeft, right: sendRight });
+    const blob = new Blob([payload], { type: "application/json" });
+    if (navigator.sendBeacon(GLOBAL_API_URL, blob)) {
+      state.pendingHits.left -= sendLeft;
+      state.pendingHits.right -= sendRight;
+    }
+  }
+
+  async function syncGlobalScores(silent = true) {
+    if (!state.useGlobalApi || state.isFlushing) return;
+    if (state.pendingHits.left > 0 || state.pendingHits.right > 0) {
+      await flushPendingHits();
+      return;
+    }
+    const reqSeq = state.syncSeq;
+    try {
+      const latest = await ScoreStore.fetchGlobal();
+      if (!latest) return;
+      // Ignore stale GET responses if a punch or reset landed while GET was in flight
+      if (reqSeq !== state.syncSeq || state.isFlushing) return;
+      state.serverScores = latest;
+      state.globalLoaded = true;
+      recalcDisplayedScores();
+      ScoreStore.saveLocalCache(state.scores);
+      renderScores(null, silent);
+    } catch {
+      if (!state.globalLoaded) {
+        // Offline / local static server without /api/scores — fall back smoothly
+        state.useGlobalApi = false;
+        state.serverScores = ScoreStore.loadLocalCache();
+        recalcDisplayedScores();
+        renderScores(null, true);
+      }
+    }
+  }
+
+  function renderScoresLoading() {
+    dom.leftCount.textContent = "…";
+    dom.rightCount.textContent = "…";
+    dom.totalCount.textContent = "…";
+    dom.leftCardHits.textContent = "…";
+    dom.rightCardHits.textContent = "…";
+    dom.ownerLeftTotal.textContent = "…";
+    dom.ownerRightTotal.textContent = "…";
+  }
+
   // ===========================
   // MAIN PUNCH ACTION
   // ===========================
   function punchFace(targetSide, clientX, clientY) {
     const hand = choosePunchHand(targetSide);
 
-    // 1. Update combo & persistent hit counter INSTANTLY (never dropped or blocked!)
+    // 1. Update combo & global hit counter INSTANTLY (0ms latency, batched to Postgres!)
     bumpCombo();
-    state.scores[targetSide] += 1;
-    ScoreStore.save(state.scores);
+    state.pendingHits[targetSide] += 1;
+    recalcDisplayedScores();
+    ScoreStore.saveLocalCache(state.scores);
     renderScores(targetSide);
+    const shouldFlushNow = state.pendingHits.left + state.pendingHits.right >= 10;
+    scheduleHitFlush(shouldFlushNow);
 
     // 2. Measure exact boxer shoulder anchor & target hit point
     const anchorEl = hand === "left" ? dom.anchorLeft : dom.anchorRight;
@@ -1139,6 +1302,7 @@
     const entered = dom.ownerPinInput.value.trim();
     if (entered === getOwnerPin()) {
       state.ownerUnlocked = true;
+      state.verifiedPin = entered;
       dom.ownerGate.hidden = true;
       dom.ownerBody.hidden = false;
       dom.ownerPinError.hidden = true;
@@ -1166,16 +1330,38 @@
     });
   });
 
-  // Reset fight counters (owner only)
-  dom.resetScoresBtn.addEventListener("click", () => {
+  // Reset fight counters (owner only — verified server-side when global DB is active)
+  dom.resetScoresBtn.addEventListener("click", async () => {
     if (!state.ownerUnlocked) return;
-    state.scores = ScoreStore.reset();
-    state.combo = 0;
-    dom.comboBadge.classList.remove("is-visible", "tier-super", "tier-ultra");
-    renderScores(null, true);
-    SoundFX.playBell(true);
-    showToast("Fresh fight! Scores reset to 0 – 0.");
-    closeOwnerModal();
+    dom.resetScoresBtn.disabled = true;
+    try {
+      let zeroed = { left: 0, right: 0 };
+      if (state.useGlobalApi) {
+        zeroed = await ScoreStore.resetGlobal(state.verifiedPin || getOwnerPin());
+      }
+      window.clearTimeout(state.flushTimer);
+      state.flushTimer = null;
+      state.pendingHits = { left: 0, right: 0 };
+      state.inFlightHits = { left: 0, right: 0 };
+      state.syncSeq += 1;
+      state.serverScores = zeroed;
+      state.scores = { ...zeroed };
+      ScoreStore.saveLocalCache(zeroed);
+      state.combo = 0;
+      dom.comboBadge.classList.remove("is-visible", "tier-super", "tier-ultra");
+      renderScores(null, true);
+      SoundFX.playBell(true);
+      showToast("Fresh fight! Global scores reset to 0 – 0.");
+      closeOwnerModal();
+    } catch (err) {
+      if (err?.code === "BAD_PIN") {
+        showToast("Server rejected PIN. Set OWNER_PIN in Vercel env vars.");
+      } else {
+        showToast("Could not reset global scores. Try again.");
+      }
+    } finally {
+      dom.resetScoresBtn.disabled = false;
+    }
   });
 
   // Change owner PIN
@@ -1291,7 +1477,28 @@
     state.rightSlotIndex = pickNextRightIndex();
 
     renderCornerImages();
-    renderScores(null, true);
+    if (isRemoteHost) {
+      renderScoresLoading();
+      await syncGlobalScores(true);
+      // Keep scoreboard live across all users while tab is visible
+      window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          syncGlobalScores(true);
+        }
+      }, POLL_INTERVAL_MS);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          flushWithBeacon();
+        } else {
+          syncGlobalScores(true);
+        }
+      });
+      window.addEventListener("pagehide", flushWithBeacon);
+    } else {
+      state.serverScores = ScoreStore.loadLocalCache();
+      recalcDisplayedScores();
+      renderScores(null, true);
+    }
     requestAnimationFrame(() => positionLeaderCrown(false));
 
     // Hidden owner access via URL query param (?owner=1)

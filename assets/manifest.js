@@ -2,7 +2,7 @@
  * Corner image & sound manifest for "The Most Punchable Face".
  *
  * Left corner (Blue) — Bawaseer: 3 rotating images + punch sound.
- * Right corner (Red) — Bimbo Mardana J: 3 rotating images + punch sound.
+ * Right corner (Red) — Bani: 3 rotating images + punch sound.
  * Each refresh picks a random image per corner without repeating the previous one.
  */
 window.FACE_ASSETS = {
@@ -13,9 +13,9 @@ window.FACE_ASSETS = {
   ],
   leftPunchSound: "assets/bawaseer-punch.mp3",
   rightFaces: [
-    { src: "assets/right-1.jpg", label: "Bimbo Mardana J" },
-    { src: "assets/right-2.jpg", label: "Bimbo Mardana J" },
-    { src: "assets/right-3.jpg", label: "Bimbo Mardana J" },
+    { src: "assets/right-1.jpg", label: "Bani" },
+    { src: "assets/right-2.jpg", label: "Bani" },
+    { src: "assets/right-3.jpg", label: "Bani" },
   ],
   rightPunchSound: "assets/right-punch.mp3",
   rightFace: null,
