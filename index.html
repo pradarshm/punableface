@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#142052" />
+  <title>The Most Punchable Face</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bangers&family=Space+Grotesk:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body>
+  <div class="arena-bg" aria-hidden="true">
+    <div class="sunburst"></div>
+    <div class="halftone-wash"></div>
+    <div class="spotlight spotlight-left"></div>
+    <div class="spotlight spotlight-right"></div>
+    <div class="arena-vignette"></div>
+  </div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- 1. Live Scoreboard Bar -->
+    <header class="scoreboard" aria-label="Live fight scoreboard">
+      <div class="score-inner">
+        <div class="score-chip score-left" id="score-left-chip" aria-live="polite">
+          <div class="score-meta">
+            <span class="corner-dot dot-blue"></span>
+            <span class="score-label" id="left-score-label">BAWASEER</span>
+            <span class="lead-mini-crown" id="left-mini-crown" aria-hidden="true">👑</span>
+          </div>
+          <div class="score-value-wrap">
+            <span class="score-value" id="left-count">0</span>
+            <span class="score-unit">HITS</span>
+          </div>
+        </div>
+
+        <div class="score-center">
+          <div class="total-badge" id="total-badge" aria-live="polite">
+            <span class="total-label">TOTAL</span>
+            <span class="total-value" id="total-count">0</span>
+          </div>
+          <button
+            type="button"
+            class="icon-btn mute-btn"
+            id="mute-btn"
+            aria-label="Mute punch sound effects"
+            aria-pressed="false"
+            title="Toggle sound"
+          >
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#111" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M16.8 8.8a4.6 4.6 0 0 1 0 6.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M19.3 6.3a8.1 8.1 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#111" stroke-width="1.6" stroke-linejoin="round" />
+              <path d="M16.8 9.2l5 5.6M21.8 9.2l-5 5.6" fill="none" stroke="#FF2E54" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="score-chip score-right" id="score-right-chip" aria-live="polite">
+          <div class="score-meta">
+            <span class="lead-mini-crown" id="right-mini-crown" aria-hidden="true">👑</span>
+            <span class="score-label" id="right-score-label">BIMBO MARDANA J</span>
+            <span class="corner-dot dot-red"></span>
+          </div>
+          <div class="score-value-wrap">
+            <span class="score-unit">HITS</span>
+            <span class="score-value" id="right-count">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tug-of-war ratio meter -->
+      <div class="ratio-meter" aria-hidden="true">
+        <div class="ratio-left" id="meter-left"></div>
+        <div class="ratio-right" id="meter-right"></div>
+        <div class="ratio-spark" id="meter-spark"></div>
+      </div>
+    </header>
+
+    <!-- 2. Big Bold Comic Title -->
+    <section class="title-band" aria-label="Game title">
+      <div class="title-eyebrow">★ RINGSIDE FACE-OFF ★</div>
+      <h1 class="hero-title" data-text="THE MOST PUNCHABLE FACE">
+        THE MOST PUNCHABLE FACE
+      </h1>
+    </section>
+
+    <!-- 3. Main Boxing Arena Stage -->
+    <main class="arena-stage" id="arena-stage">
+      <!-- Ring ropes behind contenders for authentic boxing arena depth -->
+      <svg class="ring-ropes" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="36" x2="1200" y2="36" stroke="#111" stroke-width="18" />
+        <line x1="0" y1="36" x2="1200" y2="36" stroke="#FF2E54" stroke-width="10" />
+        <line x1="0" y1="33" x2="1200" y2="33" stroke="#FF8FA3" stroke-width="2.5" opacity="0.7" />
+
+        <line x1="0" y1="88" x2="1200" y2="88" stroke="#111" stroke-width="18" />
+        <line x1="0" y1="88" x2="1200" y2="88" stroke="#FFF9EC" stroke-width="10" />
+        <line x1="0" y1="85" x2="1200" y2="85" stroke="#FFFFFF" stroke-width="2.5" opacity="0.85" />
+
+        <line x1="0" y1="140" x2="1200" y2="140" stroke="#111" stroke-width="18" />
+        <line x1="0" y1="140" x2="1200" y2="140" stroke="#00BBF9" stroke-width="10" />
+        <line x1="0" y1="137" x2="1200" y2="137" stroke="#8CE4FF" stroke-width="2.5" opacity="0.7" />
+      </svg>
+
+      <!-- Floating Combo Badge (pops on rapid consecutive hits) -->
+      <div class="combo-wrap" aria-live="polite">
+        <div class="combo-badge" id="combo-badge" aria-hidden="true">
+          <span class="combo-count" id="combo-count">3x</span>
+          <span class="combo-text" id="combo-text">COMBO!</span>
+        </div>
+      </div>
+
+      <!-- Single animated Golden Crown that flies to whichever face leads -->
+      <div class="leader-crown" id="leader-crown" aria-hidden="true" data-leader="none">
+        <div class="crown-bob">
+          <svg class="crown-svg" viewBox="0 0 120 84" role="presentation">
+            <defs>
+              <linearGradient id="crownGold" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFF275" />
+                <stop offset="48%" stop-color="#FFD60A" />
+                <stop offset="100%" stop-color="#F59E0B" />
+              </linearGradient>
+            </defs>
+            <!-- Sparkles -->
+            <path class="crown-sparkle" d="M16 14l2.5 5.5L24 22l-5.5 2.5L16 30l-2.5-5.5L8 22l5.5-2.5z" fill="#FFF9C4" stroke="#111" stroke-width="2" />
+            <path class="crown-sparkle" d="M104 12l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#FFF9C4" stroke="#111" stroke-width="2" />
+            <!-- Crown body -->
+            <path
+              d="M16 66L8 28l27 17L60 12l25 33 27-17-8 38z"
+              fill="url(#crownGold)"
+              stroke="#111"
+              stroke-width="6"
+              stroke-linejoin="round"
+            />
+            <!-- Inner band -->
+            <rect x="16" y="59" width="88" height="17" rx="6" fill="#FFB703" stroke="#111" stroke-width="6" />
+            <!-- Crown tips -->
+            <circle cx="8" cy="27" r="6" fill="#FFF275" stroke="#111" stroke-width="4.5" />
+            <circle cx="60" cy="11" r="7" fill="#FFF275" stroke="#111" stroke-width="4.5" />
+            <circle cx="112" cy="27" r="6" fill="#FFF275" stroke="#111" stroke-width="4.5" />
+            <!-- Jewels -->
+            <circle cx="38" cy="67.5" r="4.8" fill="#00BBF9" stroke="#111" stroke-width="3" />
+            <circle cx="60" cy="67.5" r="5.5" fill="#FF2E54" stroke="#111" stroke-width="3" />
+            <circle cx="82" cy="67.5" r="4.8" fill="#00BBF9" stroke="#111" stroke-width="3" />
+            <!-- Gloss streak -->
+            <path d="M27 52l-5-13" stroke="#FFF9C4" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+            <path d="M56 36l2-11" stroke="#FFF9C4" stroke-width="4" stroke-linecap="round" opacity="0.85" />
+          </svg>
+          <span class="crown-pill">CROWN</span>
+        </div>
+      </div>
+
+      <!-- Face-Off Pair -->
+      <div class="faceoff-row" id="faceoff-row">
+        <!-- LEFT FACE CARD (Random 1 of 3 on each refresh) -->
+        <button
+          type="button"
+          class="face-card face-card-left"
+          id="card-left"
+          data-side="left"
+          aria-label="Punch the left face"
+        >
+          <span class="card-tag tag-left" id="left-card-tag">BLUE · #1</span>
+          <span class="lead-banner" id="left-lead-banner">MOST PUNCHABLE</span>
+
+          <div class="card-inner" id="card-left-inner">
+            <div class="card-backdrop backdrop-left" aria-hidden="true"></div>
+            <img class="face-bg-blur" id="img-left-bg" alt="" aria-hidden="true" draggable="false" hidden />
+            <img class="face-img face-img-left" id="img-left" alt="Left contender face" draggable="false" hidden />
+
+            <!-- Shown only when no image has been added for this slot yet -->
+            <div class="empty-slot" id="empty-left">
+              <svg class="empty-frame-icon" viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="48" r="22" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="9 6" />
+                <path d="M24 102c4-22 20-32 36-32s32 10 36 32" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 6" />
+                <path d="M53 43h2M65 43h2" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                <path d="M50 56c4 5 16 5 20 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+              </svg>
+              <span class="empty-title" id="empty-left-title">FACE 1 SLOT</span>
+              <span class="empty-sub">3 rotating faces · random each reload</span>
+              <span class="empty-cta">Still punchable!</span>
+            </div>
+
+            <div class="hit-flash" id="flash-left" aria-hidden="true"></div>
+          </div>
+
+          <div class="card-footer">
+            <span class="card-name" id="left-card-name">Bawaseer</span>
+            <span class="card-hit-pill" id="left-card-hits">0</span>
+          </div>
+        </button>
+
+        <!-- Center VS Lightning Badge -->
+        <div class="vs-column" aria-hidden="true">
+          <div class="vs-badge" id="vs-badge">
+            <svg class="vs-burst" viewBox="0 0 140 140">
+              <polygon
+                points="70,2 86,32 119,20 107,53 138,70 107,87 119,120 86,108 70,138 54,108 21,120 33,87 2,70 33,53 21,20 54,32"
+                fill="#FFD60A"
+                stroke="#111"
+                stroke-width="6"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="vs-text">VS</span>
+          </div>
+          <div class="tie-chip" id="tie-chip">TIED!</div>
+        </div>
+
+        <!-- RIGHT FACE CARD (Fixed cartoon PNG, never changes on refresh) -->
+        <button
+          type="button"
+          class="face-card face-card-right"
+          id="card-right"
+          data-side="right"
+          aria-label="Punch the right face"
+        >
+          <span class="card-tag tag-right" id="right-card-tag">RED · #1</span>
+          <span class="lead-banner" id="right-lead-banner">MOST PUNCHABLE</span>
+
+          <div class="card-inner" id="card-right-inner">
+            <div class="card-backdrop backdrop-right" aria-hidden="true"></div>
+            <img class="face-bg-blur" id="img-right-bg" alt="" aria-hidden="true" draggable="false" hidden />
+            <img class="face-img face-img-right" id="img-right" alt="Right contender face" draggable="false" hidden />
+
+            <!-- Shown only when no image has been added for this slot yet -->
+            <div class="empty-slot" id="empty-right">
+              <svg class="empty-frame-icon" viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="24" y="20" width="72" height="80" rx="28" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="9 6" />
+                <path d="M46 50l6 6M52 50l-6 6M68 50l6 6M74 50l-6 6" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M47 72c8-7 18-7 26 0" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" />
+              </svg>
+              <span class="empty-title">FIXED PNG SLOT</span>
+              <span class="empty-sub">Same cartoon face · every reload</span>
+              <span class="empty-cta">Still punchable!</span>
+            </div>
+
+            <div class="hit-flash" id="flash-right" aria-hidden="true"></div>
+          </div>
+
+          <div class="card-footer">
+            <span class="card-name" id="right-card-name">Bimbo Mardana J</span>
+            <span class="card-hit-pill" id="right-card-hits">0</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 4. Audience Cartoon Boxer (pure SVG/CSS, seen from behind facing the ring) -->
+      <div class="boxer-zone">
+        <div class="audience-boxer" id="audience-boxer" data-pose="idle" aria-hidden="true">
+          <div class="boxer-rig" id="boxer-rig">
+            <!-- Invisible anchor markers for dynamic punching arm launch origin -->
+            <span class="fist-anchor anchor-left" id="anchor-left"></span>
+            <span class="fist-anchor anchor-right" id="anchor-right"></span>
+
+            <svg class="boxer-svg" viewBox="0 0 280 185" role="presentation">
+              <defs>
+                <linearGradient id="gloveRed" x1="20%" y1="10%" x2="85%" y2="95%">
+                  <stop offset="0%" stop-color="#FF5973" />
+                  <stop offset="48%" stop-color="#FF2E54" />
+                  <stop offset="100%" stop-color="#B91234" />
+                </linearGradient>
+                <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFCD9E" />
+                  <stop offset="100%" stop-color="#E7A16D" />
+                </linearGradient>
+                <linearGradient id="singletGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1D4ED8" />
+                  <stop offset="55%" stop-color="#1E3A8A" />
+                  <stop offset="100%" stop-color="#0F1F52" />
+                </linearGradient>
+              </defs>
+
+              <!-- Ring canvas floor shadow -->
+              <ellipse cx="140" cy="176" rx="108" ry="9" fill="#0B1026" opacity="0.48" />
+
+              <!-- Headband tails (waving slightly via CSS) -->
+              <g class="headband-tails">
+                <path d="M162 46 Q188 40 202 52 Q188 57 166 56 Z" fill="#FF2E54" stroke="#111" stroke-width="4.5" stroke-linejoin="round" />
+                <path d="M164 52 Q186 58 194 72 Q178 68 160 58 Z" fill="#D91B3F" stroke="#111" stroke-width="4.5" stroke-linejoin="round" />
+              </g>
+
+              <!-- Broad Cartoon Shoulders & Boxing Singlet -->
+              <g class="boxer-body">
+                <!-- Left upper arm / shoulder stub -->
+                <path d="M62 118 C48 118 36 130 36 149 L36 168 L78 168 L84 118 Z" fill="url(#skinGrad)" stroke="#111" stroke-width="5.5" stroke-linejoin="round" />
+                <!-- Right upper arm / shoulder stub -->
+                <path d="M218 118 C232 118 244 130 244 149 L244 168 L202 168 L196 118 Z" fill="url(#skinGrad)" stroke="#111" stroke-width="5.5" stroke-linejoin="round" />
+
+                <!-- Torso singlet -->
+                <path
+                  d="M72 174 L66 118 C66 99 88 86 116 84 L164 84 C192 86 214 99 214 118 L208 174 Z"
+                  fill="url(#singletGrad)"
+                  stroke="#111"
+                  stroke-width="6"
+                  stroke-linejoin="round"
+                />
+                <!-- Gold racing stripe on back of singlet -->
+                <path d="M90 172 L87 104" stroke="#FFD60A" stroke-width="7" stroke-linecap="round" />
+                <path d="M190 172 L193 104" stroke="#FFD60A" stroke-width="7" stroke-linecap="round" />
+                <!-- White collar cutout -->
+                <path d="M108 85 C118 108 162 108 172 85" fill="url(#skinGrad)" stroke="#111" stroke-width="5.5" stroke-linejoin="round" />
+                <!-- Gold trim line across collar -->
+                <path d="M103 86 C116 114 164 114 177 86" fill="none" stroke="#FFF9EC" stroke-width="4" stroke-linecap="round" />
+                <!-- Subtle back label text on jersey -->
+                <text
+                  x="140"
+                  y="141"
+                  text-anchor="middle"
+                  fill="#FFF9EC"
+                  stroke="#111"
+                  stroke-width="2"
+                  paint-order="stroke"
+                  font-family="'Archivo Black', Impact, sans-serif"
+                  font-size="18"
+                  letter-spacing="1.5"
+                >
+                  #1
+                </text>
+              </g>
+
+              <!-- Neck -->
+              <rect x="121" y="72" width="38" height="24" rx="10" fill="url(#skinGrad)" stroke="#111" stroke-width="5.5" />
+
+              <!-- Head (rear 3/4 view looking up at contenders) -->
+              <g class="boxer-head">
+                <!-- Ears -->
+                <circle cx="96" cy="54" r="11" fill="url(#skinGrad)" stroke="#111" stroke-width="5" />
+                <circle cx="184" cy="54" r="11" fill="url(#skinGrad)" stroke="#111" stroke-width="5" />
+                <!-- Main skull -->
+                <ellipse cx="140" cy="49" rx="43" ry="38" fill="url(#skinGrad)" stroke="#111" stroke-width="5.5" />
+                <!-- Cartoon spiky/swooped dark hair -->
+                <path
+                  d="M97 52 C92 31 106 10 129 9 C134 2 146 2 152 9 C174 10 189 29 183 52 C173 45 159 42 140 42 C121 42 107 45 97 52 Z"
+                  fill="#2B213A"
+                  stroke="#111"
+                  stroke-width="5.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Hair gloss streak -->
+                <path d="M117 26 C128 19 144 19 156 24" fill="none" stroke="#5E4B7A" stroke-width="4.5" stroke-linecap="round" />
+                <!-- Boxer sweatband -->
+                <path d="M97 46 C118 39 162 39 183 46 L181 58 C161 52 119 52 99 58 Z" fill="#FF2E54" stroke="#111" stroke-width="5" stroke-linejoin="round" />
+                <path d="M101 51 C121 46 159 46 179 51" fill="none" stroke="#FFD60A" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+
+              <!-- Idle Left Boxing Glove (hidden temporarily while left hand punches) -->
+              <g class="idle-glove idle-glove-left" id="idle-glove-left">
+                <!-- Wrist cuff -->
+                <rect x="24" y="114" width="40" height="22" rx="7" transform="rotate(-12 44 125)" fill="#FFF9EC" stroke="#111" stroke-width="5" />
+                <path d="M35 123l16-3" stroke="#FFD60A" stroke-width="4" stroke-linecap="round" />
+                <!-- Main glove fist -->
+                <path
+                  d="M15 95 C14 70 30 56 50 58 C68 60 76 74 74 96 C72 112 60 119 42 120 C24 120 15 110 15 95 Z"
+                  fill="url(#gloveRed)"
+                  stroke="#111"
+                  stroke-width="5.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Thumb pad -->
+                <ellipse cx="64" cy="96" rx="11" ry="15" transform="rotate(14 64 96)" fill="#FF3D60" stroke="#111" stroke-width="5" />
+                <!-- Gloss highlight -->
+                <path d="M27 78 C31 69 40 65 49 66" fill="none" stroke="#FFC2CE" stroke-width="5" stroke-linecap="round" />
+              </g>
+
+              <!-- Idle Right Boxing Glove (hidden temporarily while right hand punches) -->
+              <g class="idle-glove idle-glove-right" id="idle-glove-right">
+                <!-- Wrist cuff -->
+                <rect x="216" y="114" width="40" height="22" rx="7" transform="rotate(12 236 125)" fill="#FFF9EC" stroke="#111" stroke-width="5" />
+                <path d="M229 120l16 3" stroke="#FFD60A" stroke-width="4" stroke-linecap="round" />
+                <!-- Main glove fist -->
+                <path
+                  d="M265 95 C266 70 250 56 230 58 C212 60 204 74 206 96 C208 112 220 119 238 120 C256 120 265 110 265 95 Z"
+                  fill="url(#gloveRed)"
+                  stroke="#111"
+                  stroke-width="5.5"
+                  stroke-linejoin="round"
+                />
+                <!-- Thumb pad -->
+                <ellipse cx="216" cy="96" rx="11" ry="15" transform="rotate(-14 216 96)" fill="#FF3D60" stroke="#111" stroke-width="5" />
+                <!-- Gloss highlight -->
+                <path d="M253 78 C249 69 240 65 231 66" fill="none" stroke="#FFC2CE" stroke-width="5" stroke-linecap="round" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="audience-label">AUDIENCE</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Corner Credit Badge -->
+  <div class="credit-badge" aria-label="Credit to Baseer Ali">
+    Credit: <strong>Baseer Ali</strong>
+  </div>
+
+  <!-- Full-screen non-blocking Punch & Impact FX Layer -->
+  <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <!-- Owner Modal (PIN-protected reset + image uploader) -->
+  <div class="modal-backdrop" id="owner-modal" role="dialog" aria-modal="true" aria-labelledby="owner-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="owner-modal-title">OWNER PANEL</h2>
+        <button type="button" class="modal-close" id="owner-close" aria-label="Close owner panel">×</button>
+      </div>
+
+      <!-- Lock Gate -->
+      <form class="owner-gate" id="owner-gate">
+        <p class="modal-desc">
+          Enter the owner PIN to reset the fight counters or manage corner face images.
+        </p>
+        <label class="field-label" for="owner-pin-input">Owner PIN</label>
+        <input
+          type="password"
+          id="owner-pin-input"
+          class="comic-input"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Enter PIN"
+          maxlength="12"
+        />
+        <p class="form-error" id="owner-pin-error" role="alert" hidden></p>
+        <button type="submit" class="comic-btn btn-gold">UNLOCK PANEL</button>
+      </form>
+
+      <!-- Unlocked Content -->
+      <div class="owner-body" id="owner-body" hidden>
+        <div class="owner-tabs" role="tablist">
+          <button type="button" class="tab-btn is-active" data-tab="fight" role="tab" aria-selected="true">
+            FIGHT CONTROL
+          </button>
+          <button type="button" class="tab-btn" data-tab="images" role="tab" aria-selected="false">
+            CORNER IMAGES
+          </button>
+        </div>
+
+        <!-- Fight Control Tab -->
+        <div class="tab-panel" id="tab-fight">
+          <div class="owner-summary">
+            <div class="summary-box summary-left">
+              <span class="summary-kicker">LEFT HITS</span>
+              <strong id="owner-left-total">0</strong>
+            </div>
+            <div class="summary-box summary-right">
+              <span class="summary-kicker">RIGHT HITS</span>
+              <strong id="owner-right-total">0</strong>
+            </div>
+          </div>
+
+          <div class="owner-actions">
+            <button type="button" class="comic-btn btn-danger" id="reset-scores-btn">
+              RESET FIGHT TO 0 – 0
+            </button>
+          </div>
+
+          <hr class="modal-divider" />
+
+          <form class="pin-change-form" id="pin-change-form">
+            <label class="field-label" for="new-pin-input">Change Owner PIN (min 4 characters)</label>
+            <div class="inline-row">
+              <input
+                type="password"
+                id="new-pin-input"
+                class="comic-input"
+                inputmode="numeric"
+                autocomplete="new-password"
+                placeholder="New PIN"
+                minlength="4"
+                maxlength="12"
+              />
+              <button type="submit" class="comic-btn btn-blue">SAVE</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Corner Images Tab -->
+        <div class="tab-panel" id="tab-images" hidden>
+          <p class="modal-desc small">
+            Upload your exact images here (saved permanently in IndexedDB on this browser) — or place files in
+            <code>assets/</code> and register them in <code>assets/manifest.js</code>.
+          </p>
+
+          <div class="upload-grid">
+            <div class="upload-slot" data-slot="left-0">
+              <div class="slot-preview" id="preview-left-0"><span>Empty</span></div>
+              <div class="slot-controls">
+                <strong>Left · Face 1</strong>
+                <input type="text" class="mini-label-input" id="label-left-0" placeholder="Face 1" maxlength="20" />
+                <div class="slot-btns">
+                  <label class="mini-btn btn-blue">
+                    Upload
+                    <input type="file" accept="image/*" data-upload="left-0" hidden />
+                  </label>
+                  <button type="button" class="mini-btn btn-ghost" data-clear="left-0">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot" data-slot="left-1">
+              <div class="slot-preview" id="preview-left-1"><span>Empty</span></div>
+              <div class="slot-controls">
+                <strong>Left · Face 2</strong>
+                <input type="text" class="mini-label-input" id="label-left-1" placeholder="Face 2" maxlength="20" />
+                <div class="slot-btns">
+                  <label class="mini-btn btn-blue">
+                    Upload
+                    <input type="file" accept="image/*" data-upload="left-1" hidden />
+                  </label>
+                  <button type="button" class="mini-btn btn-ghost" data-clear="left-1">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot" data-slot="left-2">
+              <div class="slot-preview" id="preview-left-2"><span>Empty</span></div>
+              <div class="slot-controls">
+                <strong>Left · Face 3</strong>
+                <input type="text" class="mini-label-input" id="label-left-2" placeholder="Face 3" maxlength="20" />
+                <div class="slot-btns">
+                  <label class="mini-btn btn-blue">
+                    Upload
+                    <input type="file" accept="image/*" data-upload="left-2" hidden />
+                  </label>
+                  <button type="button" class="mini-btn btn-ghost" data-clear="left-2">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot upload-slot-fixed" data-slot="right">
+              <div class="slot-preview" id="preview-right"><span>Empty</span></div>
+              <div class="slot-controls">
+                <strong>Right · Fixed PNG</strong>
+                <input type="text" class="mini-label-input" id="label-right" placeholder="Fixed Face" maxlength="20" />
+                <div class="slot-btns">
+                  <label class="mini-btn btn-red">
+                    Upload
+                    <input type="file" accept="image/*" data-upload="right" hidden />
+                  </label>
+                  <button type="button" class="mini-btn btn-ghost" data-clear="right">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="owner-actions">
+            <button type="button" class="comic-btn btn-gold" id="reroll-left-btn">PREVIEW NEXT RANDOM LEFT FACE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional local asset manifest (safe zero-404 way to register assets/ images) -->
+  <script src="assets/manifest.js?v=6"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
