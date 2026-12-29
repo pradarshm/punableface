@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bangers&family=Space+Grotesk:wght@700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="arena-bg" aria-hidden="true">
@@ -43,24 +43,6 @@
             <span class="total-label">TOTAL</span>
             <span class="total-value" id="total-count">0</span>
           </div>
-          <button
-            type="button"
-            class="icon-btn mute-btn"
-            id="mute-btn"
-            aria-label="Mute punch sound effects"
-            aria-pressed="false"
-            title="Toggle sound"
-          >
-            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#111" stroke-width="1.6" stroke-linejoin="round" />
-              <path d="M16.8 8.8a4.6 4.6 0 0 1 0 6.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M19.3 6.3a8.1 8.1 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
-            </svg>
-            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#111" stroke-width="1.6" stroke-linejoin="round" />
-              <path d="M16.8 9.2l5 5.6M21.8 9.2l-5 5.6" fill="none" stroke="#FF2E54" stroke-width="2.6" stroke-linecap="round" />
-            </svg>
-          </button>
         </div>
 
         <div class="score-chip score-right" id="score-right-chip" aria-live="polite">
@@ -396,6 +378,26 @@
       </div>
     </main>
   </div>
+
+  <!-- Bottom-left Sound Toggle -->
+  <button
+    type="button"
+    class="icon-btn mute-btn mute-corner"
+    id="mute-btn"
+    aria-label="Mute punch sound effects"
+    aria-pressed="false"
+    title="Toggle sound"
+  >
+    <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#111" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M16.8 8.8a4.6 4.6 0 0 1 0 6.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M19.3 6.3a8.1 8.1 0 0 1 0 11.4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+    </svg>
+    <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9.5h4.2L13.5 5v14l-5.3-4.5H4z" fill="currentColor" stroke="#111" stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M16.8 9.2l5 5.6M21.8 9.2l-5 5.6" fill="none" stroke="#FF2E54" stroke-width="2.6" stroke-linecap="round" />
+    </svg>
+  </button>
 
   <!-- Corner Credit Badge -->
   <div class="credit-badge" aria-label="Credit to Roadies Editor">
