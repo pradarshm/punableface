@@ -133,7 +133,7 @@
   // Global score backend config (uses Vercel Postgres /api/scores when hosted)
   const GLOBAL_API_URL = "/api/scores";
   const SYNC_DEBOUNCE_MS = 220;
-  const POLL_INTERVAL_MS = 4000;
+  const POLL_INTERVAL_MS = 2000;
   const isRemoteHost = window.location.protocol === "http:" || window.location.protocol === "https:";
 
   // Score persistence helper (caches last known global count + falls back locally if offline/file://)
@@ -634,13 +634,14 @@
     dom.ownerLeftTotal.textContent = formatNumber(left);
     dom.ownerRightTotal.textContent = formatNumber(right);
 
-    if (popSide === "left") {
+    if (popSide === "left" || popSide === "both") {
       retriggerClass(dom.leftCount, "score-pop");
       retriggerClass(dom.totalCount, "score-pop");
       retriggerClass(dom.leftCardHits, "score-pop");
-    } else if (popSide === "right") {
+    }
+    if (popSide === "right" || popSide === "both") {
       retriggerClass(dom.rightCount, "score-pop");
-      retriggerClass(dom.totalCount, "score-pop");
+      if (popSide !== "both") retriggerClass(dom.totalCount, "score-pop");
       retriggerClass(dom.rightCardHits, "score-pop");
     }
 
@@ -1096,11 +1097,17 @@
       if (!latest) return;
       // Ignore stale GET responses if a punch or reset landed while GET was in flight
       if (reqSeq !== state.syncSeq || state.isFlushing) return;
+      const wasLoaded = state.globalLoaded;
+      const prevLeft = state.scores.left;
+      const prevRight = state.scores.right;
       state.serverScores = latest;
       state.globalLoaded = true;
       recalcDisplayedScores();
       ScoreStore.saveLocalCache(state.scores);
-      renderScores(null, silent);
+      const leftUp = wasLoaded && state.scores.left > prevLeft;
+      const rightUp = wasLoaded && state.scores.right > prevRight;
+      const popSide = leftUp && rightUp ? "both" : leftUp ? "left" : rightUp ? "right" : null;
+      renderScores(popSide, !wasLoaded || silent);
     } catch {
       if (!state.globalLoaded) {
         // Offline / local static server without /api/scores — fall back smoothly
@@ -1480,17 +1487,17 @@
     if (isRemoteHost) {
       renderScoresLoading();
       await syncGlobalScores(true);
-      // Keep scoreboard live across all users while tab is visible
+      // Keep scoreboard live across all users automatically (no refresh needed!)
       window.setInterval(() => {
         if (document.visibilityState === "visible") {
-          syncGlobalScores(true);
+          syncGlobalScores(false);
         }
       }, POLL_INTERVAL_MS);
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
           flushWithBeacon();
         } else {
-          syncGlobalScores(true);
+          syncGlobalScores(false);
         }
       });
       window.addEventListener("pagehide", flushWithBeacon);

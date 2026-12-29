@@ -9,6 +9,11 @@ const NO_STORE_HEADERS = {
   "Cache-Control": "no-store, no-cache, must-revalidate",
   "Content-Type": "application/json; charset=utf-8",
 };
+// Short CDN cache (1s) lets hundreds of live viewers share ~1 DB read/sec per region
+const LIVE_GET_HEADERS = {
+  "Cache-Control": "public, max-age=0, s-maxage=1, stale-while-revalidate=1",
+  "Content-Type": "application/json; charset=utf-8",
+};
 
 // Module-scope pool reused across concurrent requests on Fluid Compute
 const connectionString = process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL;
@@ -46,10 +51,10 @@ function ensureSchema() {
   return schemaReadyPromise;
 }
 
-function json(payload, status = 200) {
+function json(payload, status = 200, headers = NO_STORE_HEADERS) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: NO_STORE_HEADERS,
+    headers,
   });
 }
 
@@ -73,10 +78,14 @@ export async function GET() {
       "SELECT left_hits, right_hits FROM fight_scores WHERE id = 1;"
     );
     const row = rows[0] ?? { left_hits: 0, right_hits: 0 };
-    return json({
-      left: Number(row.left_hits),
-      right: Number(row.right_hits),
-    });
+    return json(
+      {
+        left: Number(row.left_hits),
+        right: Number(row.right_hits),
+      },
+      200,
+      LIVE_GET_HEADERS
+    );
   } catch (err) {
     console.error("GET /api/scores failed:", err);
     return json({ error: "Could not load global scores" }, 500);
@@ -143,10 +152,14 @@ export async function POST(request) {
       [addLeft, addRight]
     );
     const row = rows[0] ?? { left_hits: 0, right_hits: 0 };
-    return json({
-      left: Number(row.left_hits),
-      right: Number(row.right_hits),
-    });
+    return json(
+      {
+        left: Number(row.left_hits),
+        right: Number(row.right_hits),
+      },
+      200,
+      LIVE_GET_HEADERS
+    );
   } catch (err) {
     console.error("POST /api/scores failed:", err);
     return json({ error: "Could not save global scores" }, 500);
