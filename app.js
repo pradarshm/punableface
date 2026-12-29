@@ -58,8 +58,6 @@
     cardRight: document.getElementById("card-right"),
     cardLeftInner: document.getElementById("card-left-inner"),
     cardRightInner: document.getElementById("card-right-inner"),
-    leftCardTag: document.getElementById("left-card-tag"),
-    rightCardTag: document.getElementById("right-card-tag"),
     leftCardName: document.getElementById("left-card-name"),
     rightCardName: document.getElementById("right-card-name"),
     leftCardHits: document.getElementById("left-card-hits"),
@@ -530,7 +528,6 @@
     const rightData = getRightSlotData(state.rightSlotIndex);
 
     // Left face card
-    dom.leftCardTag.textContent = `BLUE · #${leftData.index + 1}`;
     dom.leftCardName.textContent = leftData.label;
     dom.leftScoreLabel.textContent = leftData.label.toUpperCase();
     dom.emptyLeftTitle.textContent = `${leftData.label.toUpperCase()} SLOT`;
@@ -552,7 +549,6 @@
     }
 
     // Right face card
-    dom.rightCardTag.textContent = rightData.hasMultiple ? `RED · #${rightData.index + 1}` : "RED · FIXED";
     dom.rightCardName.textContent = rightData.label;
     dom.rightScoreLabel.textContent = rightData.label.toUpperCase();
     dom.cardRight.setAttribute("aria-label", `Punch ${rightData.label} (right face)`);
@@ -611,7 +607,7 @@
     const crownH = dom.leaderCrown.offsetHeight || 62;
 
     const x = cardRect.left - stageRect.left + cardRect.width / 2 - crownW / 2;
-    const y = Math.max(0, cardRect.top - stageRect.top - crownH * 1.15);
+    const y = Math.max(0, cardRect.top - stageRect.top - crownH * 0.96);
 
     dom.leaderCrown.dataset.leader = leader;
     dom.leaderCrown.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(1)`;

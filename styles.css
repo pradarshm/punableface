@@ -723,25 +723,7 @@ input {
   100% { transform: translate(0, 0) scale(1) rotate(1.2deg); }
 }
 
-.card-tag {
-  position: absolute;
-  top: clamp(-11px, -1.6vh, -13px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 8;
-  padding: 2px clamp(8px, 1.2vw, 12px);
-  border-radius: 999px;
-  border: 3px solid var(--ink);
-  box-shadow: 2px 2px 0 var(--ink);
-  font-size: clamp(0.56rem, 1.05vw, 0.72rem);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  color: var(--cream);
-}
-
-.tag-left { background: var(--blue-deep); }
-.tag-right { background: var(--red); }
+/* Removed top corner pills for a cleaner card frame */
 
 .lead-banner {
   position: absolute;
